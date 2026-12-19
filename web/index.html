@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>آزمایشگاه بازار</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<meta name="theme-color" content="#0e1117">
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f9;--card:#fff;--fg:#111827;--mut:#6b7280;--line:#e5e7eb;--chip:#eceff3;--acc:#16a34a;
+--green:#16a34a;--amber:#d97706;--red:#dc2626;--gbg:rgba(22,163,74,.12);--abg:rgba(217,119,6,.13);--rbg:rgba(220,38,38,.12)}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1117;--card:#171b23;--fg:#e8eaed;--mut:#9aa3af;--line:#262c37;--chip:#222833}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Vazirmatn,Tahoma,"Segoe UI",system-ui,sans-serif;line-height:1.9;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 24px) env(safe-area-inset-left)}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 6px;border-bottom:1px solid var(--line)}
+h1{font-size:1.25rem;margin:0 0 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+select,input[type=number]{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+select{flex:1}
+.meta{font-size:.85rem;color:var(--mut);margin-top:6px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;font:inherit;font-size:.95rem;border:0;border-radius:999px;padding:6px 14px;background:var(--chip);color:var(--fg);cursor:pointer}
+.tabs button.on{background:var(--acc);color:#fff}
+main{padding-top:12px}
+.card{border-radius:18px;padding:16px 20px;margin:4px 0 14px;border-right:8px solid var(--c);background:var(--b)}
+.card h2{margin:0 0 4px;font-size:1.45rem}.card p{margin:0}
+.green{--c:var(--green);--b:var(--gbg)}.amber{--c:var(--amber);--b:var(--abg)}.red{--c:var(--red);--b:var(--rbg)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.tiles.two{grid-template-columns:repeat(2,1fr)}
+.tile{border-radius:14px;padding:10px 6px;text-align:center;background:var(--card);border:1px solid var(--line)}
+.tile b{display:block;font-size:1.1rem}.tile span{font-size:.82rem;color:var(--mut)}
+h3{font-size:1.1rem;margin:22px 0 8px}
+.note{font-size:.88rem;color:var(--mut)}
+ul,ol{padding-inline-start:22px;margin:6px 0}li{margin:4px 0}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mut);font-weight:600}tr:last-child td{border-bottom:0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.warn{background:var(--abg);border-radius:12px;padding:10px 14px;margin:10px 0}
+.info{background:var(--chip);border-radius:12px;padding:10px 14px;margin:10px 0}
+label{display:block;margin:12px 0 2px;font-size:.95rem}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.ltr{direction:ltr;unicode-bidi:isolate;text-align:left}
+bdi{unicode-bidi:isolate}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--mut);margin:6px 0 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px}
+svg text{font-size:11px;fill:var(--mut)}
+.center{text-align:center;padding:40px 10px;color:var(--mut)}
+details{margin:8px 0}summary{cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>📈 آزمایشگاه بازار</h1>
+  <div class="row"><select id="mk" aria-label="بازار"></select><select id="hz" aria-label="افق تحلیل"></select></div>
+  <div class="meta" id="meta"></div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+<main id="main"><div class="center">در حال بارگذاری...</div></main>
+<p class="note">این برنامه آینده را نمی‌داند؛ فقط از روی گذشته یک برآورد می‌دهد و صادقانه می‌گوید چقدر قابل اعتماد است. توصیه‌ی مالی نیست.</p>
+</div>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const N = s => `<bdi dir="ltr">${s}</bdi>`;
+const fmt = (x, d = 2) => x == null ? '—' : Number(x).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+const pc = (x, d = 1, sign = false) => x == null ? '—' : N((sign && x > 0 ? '+' : '') + (x * 100).toFixed(d) + '٪');
+const S = {index: null, id: null, hz: 63, tab: 0, d: null};
+
+async function getJSON(p) {
+  const r = await fetch(p, {cache: 'no-cache'});
+  if (!r.ok) throw new Error(p + ' ' + r.status);
+  return r.json();
+}
+const noteBox = d => (d.notes || []).map(n => `<div class="warn">${esc(n)}</div>`).join('');
+const table = (heads, rows) => `<div class="tw"><table><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${
+  rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+function chart(dates, series) {
+  const W = 640, H = 240, pl = 46, pr = 8, pt = 8, pb = 22;
+  const all = series.flatMap(s => s.v).filter(v => v != null);
+  if (!all.length || dates.length < 2) return '';
+  let lo = Math.min(...all), hi = Math.max(...all);
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const x = i => pl + (W - pl - pr) * i / (dates.length - 1);
+  const y = v => pt + (H - pt - pb) * (1 - (v - lo) / (hi - lo));
+  const cp = v => v.toLocaleString('en', {notation: 'compact', maximumFractionDigits: 1});
+  let g = '';
+  for (let k = 0; k <= 4; k++) {
+    const v = lo + (hi - lo) * k / 4, yy = y(v);
+    g += `<line x1="${pl}" x2="${W - pr}" y1="${yy}" y2="${yy}" stroke="currentColor" opacity=".12"/><text x="${pl - 6}" y="${yy + 4}" text-anchor="end">${cp(v)}</text>`;
+  }
+  for (const f of [0, .33, .66, 1]) {
+    const i = Math.round((dates.length - 1) * f);
+    g += `<text x="${x(i)}" y="${H - 5}" text-anchor="${f === 0 ? 'start' : f === 1 ? 'end' : 'middle'}">${dates[i].slice(0, 7)}</text>`;
+  }
+  const lines = series.map(s => {
+    let d = '', pen = false;
+    s.v.forEach((v, i) => { if (v == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`; pen = true; });
+    return `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round"/>`;
+  }).join('');
+  const lg = series.map(s => `<span><i style="background:${s.c}"></i>${s.n}</span>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" direction="ltr" role="img">${g}${lines}</svg><div class="legend">${lg}</div>`;
+}
+
+const tSummary = d => `
+  ${noteBox(d)}<div class="card ${d.verdict.color}"><h2>${d.verdict.icon} ${esc(d.verdict.title)}</h2><p>${esc(d.verdict.text)}</p></div>
+  <div class="tiles">${d.tiles.map(t => `<div class="tile"><b>${t.icon} ${esc(t.big)}</b><span>${esc(t.small)}</span></div>`).join('')}</div>
+  <p class="note">هیچ مدلی تضمین سود نمی‌دهد. فقط با پولی وارد شوید که از دست‌دادنش زندگی‌تان را خراب نمی‌کند.</p>
+  <h3>وضعیت امروز به زبان ساده</h3><ul>${d.facts.map(f => `<li>${md(f)}</li>`).join('')}</ul>
+  <h3>نگاه هم‌زمان به چند بازه</h3>
+  ${table(['بازه', 'تغییر قیمت', 'جهت'], d.tf.map(x => [esc(x.name), pc(x.change, 1, true), x.up ? 'صعودی ▲' : 'نزولی ▼']))}
+  <p>وقتی بیشتر بازه‌ها هم‌جهت‌اند سیگنال محکم‌تر است. ${d.tf_ok ? 'الان هم‌جهتی کافی است.' : 'الان هم‌جهتی کافی نیست.'}</p>
+  <h3>برنامه‌ی بلندمدت</h3><ol>${d.plan.map(p => `<li>${esc(p)}</li>`).join('')}</ol>
+  <h3>نمودار قیمت</h3>
+  ${chart(d.prices.dates, [{n: 'قیمت', c: '#2563eb', v: d.prices.close}, {n: 'میانگین ۵۰ روزه', c: '#d97706', v: d.prices.sma50}, {n: 'میانگین ۲۰۰ روزه', c: '#dc2626', v: d.prices.sma200}])}`;
+
+const tLive = d => `
+  ${noteBox(d)}
+  <div class="card ${d.verdict.color}"><h2>${d.verdict.icon} ${esc(d.verdict.title)}</h2><p>${esc(d.verdict.text)}</p></div>
+  <div class="tiles">${d.tiles.map(t => `<div class="tile"><b>${t.icon} ${esc(t.big)}</b><span>${esc(t.small)}</span></div>`).join('')}</div>
+  <h3>اطلاعات نرخ</h3><ul>${d.facts.map(f => `<li>${md(f)}</li>`).join('')}</ul>
+  <h3>اگر نرخ قدیمی است</h3>
+  <p>در گیت‌هاب فایل <bdi dir="ltr">engine/iran_fx_manual.json</bdi> را باز کنید، عدد <bdi dir="ltr">rate_irt</bdi> (به تومان) و <bdi dir="ltr">date</bdi> (تاریخ امروز) را عوض کنید و Commit بزنید. چند دقیقه بعد این صفحه به‌روز می‌شود.</p>`;
+
+const tTrust = d => `
+  <p>مدل را در چهار دوره‌ی جدا امتحان کردم. هر بار فقط با اطلاعات قبل از آن دوره آموزش دید و بعد روی دوره‌ای که ندیده بود امتحان شد. اگر فقط در یک دوره خوب باشد، احتمالاً شانسی بوده.</p>
+  ${table(['دوره', 'از حدس ساده بهتر بود؟', 'بازده با مدل', 'بازده خرید و نگه‌داری'], d.folds.map(f => [f.period, f.better ? '✅ بله' : '❌ نه', pc(f.strat, 1, true), pc(f.hold, 1, true)]))}
+  <p>مدل در <b>${d.edge_folds} از ۴ دوره</b> از حدس ساده بهتر بود. میانگین برتری: ${pc(d.mean_edge, 1, true)} (منفی یعنی از حدس ساده هم بدتر بود).</p>
+  <h3>اگر ۱۰۰ واحد پول داشتید</h3>
+  <div class="tiles two">
+    <div class="tile"><b>${N(fmt(100 * d.s_end, 0))}</b><span>با پیروی از مدل (${pc(d.s_end - 1, 0, true)})</span></div>
+    <div class="tile"><b>${N(fmt(100 * d.h_end, 0))}</b><span>با خرید و نگه‌داری (${pc(d.h_end - 1, 0, true)})</span></div>
+  </div>
+  <p>بدترین افت از اوج: با مدل حدود <b>${N(Math.abs(d.dd_s * 100).toFixed(0) + '٪')}</b> و با نگه‌داشتن حدود <b>${N(Math.abs(d.dd_h * 100).toFixed(0) + '٪')}</b>.</p>
+  ${Math.abs(d.dd_s) < Math.abs(d.dd_h) * 0.8 ? '<div class="info">مدل در پیش‌بینی جهت قابل اعتماد نبود، ولی در این آزمون افت بدتر را کمتر کرد. این به‌تنهایی دلیل کافی برای پیروی از آن نیست، اما نکته‌ی جالبی برای ریسک کم است.</div>' : ''}
+  ${chart(d.curves.dates, [{n: 'پیروی از مدل', c: '#16a34a', v: d.curves.model}, {n: 'خرید و نگه‌داری', c: '#64748b', v: d.curves.hold}])}`;
+
+const tRisk = d => `
+  <p>اول تعیین می‌کنیم <b>در بدترین حالت چقدر ضرر را می‌پذیرید</b>؛ بعد مقدار خرید از روی آن حساب می‌شود، نه برعکس.</p>
+  <label for="cap">کل سرمایه‌ی شما (به هر واحد پولی)</label><input id="cap" type="number" inputmode="decimal" value="1000" min="0" step="100" style="width:100%">
+  <label>حداکثر ضرر قابل‌قبول در این معامله: <b id="rpv"></b> از کل سرمایه</label><input id="rp" type="range" min="0.5" max="3" step="0.5" value="1">
+  <label>حد ضرر: اگر قیمت <b id="spv"></b> پایین آمد بفروشم</label><input id="sp" type="range" min="2" max="30" step="0.5" value="${d.risk.suggested_stop}">
+  <p class="note">حد ضرر پیشنهادی برای این بازار حدود ${N(d.risk.suggested_stop + '٪')} است (از نوسان ماه اخیر). خیلی کم‌گذاشتن یعنی با یک نوسان معمولی بیرون می‌افتید.</p>
+  <div id="rout"></div>
+  <p><b>قواعد ثابت:</b> ۱) اهرم نه. ۲) حد ضرر را از قبل بنویسید و عوضش نکنید. ۳) بعد از ضرر، مبلغ را بیشتر نکنید. ۴) چند هفته‌ی اول فقط سیگنال‌ها را یادداشت کنید.</p>`;
+
+function bindRisk(d) {
+  const calc = () => {
+    const cap = parseFloat($('#cap').value) || 0, rp = parseFloat($('#rp').value), sp = parseFloat($('#sp').value);
+    $('#rpv').innerHTML = N(rp + '٪'); $('#spv').innerHTML = N(sp + '٪');
+    const ideal = cap * (rp / 100) / (sp / 100), size = Math.min(ideal, cap * 0.25);
+    $('#rout').innerHTML = cap <= 0 ? '' : `
+      <div class="tiles"><div class="tile"><b>${N(fmt(size, 0))}</b><span>حداکثر مبلغ خرید (${N((size / cap * 100).toFixed(0) + '٪')} سرمایه)</span></div>
+      <div class="tile"><b>${N(fmt(size / 4, 0))}</b><span>هر قسط (۴ قسط)</span></div>
+      <div class="tile"><b>${N(fmt(size * sp / 100, 0))}</b><span>ضرر در حد ضرر</span></div></div>
+      ${ideal > size ? '<p>مبلغ به ۲۵٪ سرمایه محدود شد تا همه‌ی پول در یک بازار نماند.</p>' : ''}
+      ${d.risk.q05 == null ? '' : `<p>در ۵٪ بدترین ماه‌های گذشته‌ی این بازار، قیمت دست‌کم <b>${N(Math.abs(d.risk.q05 * 100).toFixed(0) + '٪')}</b> افت کرد. اگر چنین ماهی برسد و حد ضرر رعایت نشود، ضرر شما حدود <b>${N(fmt(size * Math.abs(d.risk.q05), 0))}</b> می‌شود. در جهش ناگهانی، فروش دقیقاً در حد ضرر همیشه ممکن نیست.</p>`}
+      <p class="note">در جهش ناگهانی قیمت، فروش دقیقاً در حد ضرر همیشه ممکن نیست.</p>`;
+  };
+  ['#cap', '#rp', '#sp'].forEach(s => $(s).addEventListener('input', calc));
+  calc();
+}
+
+const tMarket = d => `
+  <h3>بازارهای اثرگذار</h3>
+  ${table(['بازار', 'آخرین عدد', 'تغییر یک ماه'], d.ctx.map(x => [esc(x.name), N(fmt(x.last)), x.kind === 'rate' ? N((x.change > 0 ? '+' : '') + x.change.toFixed(2)) + ' واحد' : pc(x.change, 1, true)]))}
+  <details><summary>این‌ها یعنی چه؟</summary><ul>
+   <li><b>نرخ بهره:</b> وقتی بالا می‌رود، پول در بانک و اوراق جذاب‌تر می‌شود و دارایی‌های پرریسک مثل کریپتو و سهام فناوری معمولاً فشار می‌خورند.</li>
+   <li><b>انویدیا و نزدک:</b> حال‌وهوای بازار فناوری و هوش مصنوعی؛ کریپتو معمولاً با آن‌ها هم‌جهت‌تر است.</li>
+   <li><b>چین:</b> رشد یا ضعف اقتصاد چین روی تقاضای نفت و فلزات و حال‌وهوای جهانی اثر دارد.</li>
+   <li><b>دلار:</b> دلار قوی معمولاً برای طلا و کریپتو بد است.</li>
+   <li><b>شاخص ترس:</b> وقتی بالا می‌رود سرمایه‌گذاران ترسیده‌اند و بازار ناپایدارتر است.</li></ul></details>
+  <h3>سیاست و اقلیم</h3>
+  <div class="info">هیچ برنامه‌ای جنگ، انتخابات، تحریم یا خشکسالی را پیش‌بینی نمی‌کند. فقط می‌شود واکنش بازار و لحن خبرها را اندازه گرفت.</div>
+  ${d.stress.length ? table(['نشانه', 'تغییر ۵ روز', 'وضعیت'], d.stress.map(s => [esc(s.name), pc(s.ch5, 1, true), s.abnormal ? '⚠ غیرعادی' : 'عادی'])) : ''}
+  ${d.tones.length ? `<p>لحن خبرهای جهانی (عدد منفی‌تر یعنی خبرها تلخ‌تر شده‌اند):</p>` + table(['موضوع', 'این هفته', 'میانگین ۹۰ روز', 'وضعیت'], d.tones.map(t => [esc(t.name), N(fmt(t.recent, 1)), N(fmt(t.base, 1)), t.flag ? '⚠ تلخ‌تر از معمول' : 'عادی'])) : ''}
+  ${d.vix_pct != null ? `<p>ترس بازار الان از <b>${N((d.vix_pct * 100).toFixed(0) + '٪')}</b> روزهای دوره بالاتر است. ${d.vix_pct > 0.9 ? 'در حد پرخطر.' : 'در حد خطرناک نیست.'}</p>` : ''}
+  ${d.extreme ? '<div class="warn">چند نشانه همزمان غیرعادی است؛ به همین دلیل توصیه‌ی خرید داده نمی‌شود.</div>' : ''}
+  ${d.headlines.length ? '<p>تیترهای اخیر (انگلیسی):</p>' + d.headlines.map(h => `<div class="ltr">• ${esc(h)}</div>`).join('') : ''}
+  <p class="note">خبر را خودتان هم بخوانید؛ مدل خبر را نمی‌فهمد و فقط اثرش را روی قیمت‌ها می‌بیند.</p>`;
+
+const tSources = d => `
+  <p>تحلیل هر روز خودکار از چند منبع مستقل ساخته می‌شود. اگر یکی در دسترس نباشد، بقیه کار می‌کنند.</p>
+  ${table(['منبع', 'چه چیزی', 'وضعیت'], d.status.map(s => ['<bdi>' + esc(s.name) + '</bdi>', esc(s.role), (s.ok ? '✅ ' : '⚠ ') + esc(s.note)]))}
+  <ul><li>قیمت‌ها و شاخص‌ها: یاهو فاینانس.</li><li>ترس و طمع کریپتو: ${N('Alternative.me')}؛ فقط کریپتو.</li><li>قیمت مستقل برای مقایسه: ${N('CoinGecko')}؛ فقط ارزهای دیجیتال.</li><li>لحن خبرها: پروژه‌ی ${N('GDELT')}.</li></ul>
+  <p class="note">برای طلا، نقره و سهام فعلاً منبع دوم قیمت ندارم. داده‌ی FRED عمداً استفاده نشده، چون شرایط استفاده‌ی آن آموزش مدل یادگیری ماشین با داده‌اش را ممنوع کرده است. داده‌ها تأخیر دارند و ممکن است خطا داشته باشند.</p>`;
+
+const tabsOf = d => d && d.mode === 'live_only'
+  ? [['خلاصه', tLive], ['چقدر بخرم؟', tRisk], ['بازار و اخبار', tMarket], ['منابع داده', tSources]]
+  : [['خلاصه', tSummary], ['اعتماد به مدل', tTrust], ['چقدر بخرم؟', tRisk], ['بازار و اخبار', tMarket], ['منابع داده', tSources]];
+
+function showMsg(html) { $('#main').innerHTML = `<div class="center">${html}</div>`; $('#meta').textContent = ''; }
+
+function render() {
+  const d = S.d;
+  const T = tabsOf(d);
+  if (S.tab >= T.length) S.tab = 0;
+  $('#tabs').innerHTML = T.map(([t], i) => `<button data-i="${i}" class="${i === S.tab ? 'on' : ''}">${t}</button>`).join('');
+  const when = new Date(d.generated_at);
+  const age = (Date.now() - when.getTime()) / 864e5;
+  let when_s = d.generated_at.slice(0, 10);
+  try { when_s = when.toLocaleDateString('fa-IR'); } catch (e) {}
+  $('#meta').innerHTML = `قیمت ${N(fmt(d.price, d.unit ? 0 : 2))}${d.unit ? ' ' + d.unit : ''} · آخرین داده ${N(d.as_of)} · به‌روزرسانی ${when_s}`;
+  $('#main').innerHTML = (age > 3 ? '<div class="warn">این تحلیل بیش از سه روز قدیمی است؛ به‌روزرسانی خودکار ممکن است متوقف شده باشد.</div>' : '') + T[S.tab][1](d);
+  if (T[S.tab][1] === tRisk) bindRisk(d);
+}
+
+async function load() {
+  showMsg('در حال بارگذاری...');
+  try { S.d = await getJSON(`data/${S.id}_${S.hz}.json`); render(); }
+  catch (e) { showMsg('این تحلیل در دسترس نیست. بازار یا افق دیگری را امتحان کنید.'); }
+}
+
+function fillHz() {
+  const m = S.index.markets.find(x => x.id === S.id);
+  if (!m.horizons.includes(S.hz)) S.hz = m.horizons.includes(63) ? 63 : m.horizons[0];
+  $('#hz').innerHTML = m.horizons.map(h => `<option value="${h}" ${h === S.hz ? 'selected' : ''}>افق ${S.index.hz_names[h] ? {21: '۱ ماه', 63: '۳ ماه', 126: '۶ ماه'}[h] : h}</option>`).join('');
+}
+
+async function init() {
+  try { S.index = await getJSON('data/index.json'); } catch (e) { S.index = null; }
+  if (!S.index || !S.index.markets.length) {
+    return showMsg('هنوز داده‌ای ساخته نشده است.<br>در گیت‌هاب: Actions ← Update data ← Run workflow را بزنید و چند دقیقه بعد دوباره باز کنید.');
+  }
+  try { const s = JSON.parse(localStorage.getItem('sel') || '{}'); if (s.id) { S.id = s.id; S.hz = s.hz || 63; } } catch (e) {}
+  if (!S.index.markets.some(x => x.id === S.id)) S.id = S.index.markets[0].id;
+  $('#mk').innerHTML = S.index.markets.map(m => `<option value="${m.id}" ${m.id === S.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('');
+  fillHz();
+  $('#mk').onchange = e => { S.id = e.target.value; fillHz(); save(); load(); };
+  $('#hz').onchange = e => { S.hz = +e.target.value; save(); load(); };
+  $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) { S.tab = +b.dataset.i; render(); window.scrollTo(0, 0); } };
+  await load();
+}
+function save() { try { localStorage.setItem('sel', JSON.stringify({id: S.id, hz: S.hz})); } catch (e) {} }
+
+init();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
